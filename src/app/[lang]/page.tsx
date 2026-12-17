@@ -314,15 +314,17 @@ export default async function Home({
               {t.contactTitle[lang]}
             </h2>
             <p className="mt-2 max-w-xl text-muted">{t.contactBody[lang]}</p>
+            <span className="mt-4 block text-xs font-semibold uppercase tracking-wide text-muted">{t.emailPersonal[lang]}</span>
             <a
               href={`mailto:${owner.email}`}
-              className="link-quiet mt-5 inline-block break-all text-xl font-semibold sm:text-2xl"
+              className="link-quiet mt-0.5 block w-fit break-all text-xl font-semibold sm:text-2xl"
             >
               {owner.email}
             </a>
+            <span className="mt-4 block text-xs font-semibold uppercase tracking-wide text-muted">{t.emailWork[lang]}</span>
             <a
               href={`mailto:${owner.workEmail}`}
-              className="link-quiet mt-2 block w-fit break-all text-xl font-semibold sm:text-2xl"
+              className="link-quiet mt-0.5 block w-fit break-all text-xl font-semibold sm:text-2xl"
             >
               {owner.workEmail}
             </a>

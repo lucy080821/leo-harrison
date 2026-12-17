@@ -294,6 +294,8 @@ export const t = {
   soon: { vi: "Sắp ra mắt", en: "Coming soon" } as L10n,
   lessons: { vi: "bài học", en: "lessons" } as L10n,
   contactTitle: { vi: "Liên hệ", en: "Contact" } as L10n,
+  emailPersonal: { vi: "Cá nhân", en: "Personal" } as L10n,
+  emailWork: { vi: "Công việc", en: "Work" } as L10n,
   contactBody: {
     vi: "Muốn hợp tác, góp ý cho một dự án hay chỉ chào một tiếng, cứ gửi thư điện tử cho mình.",
     en: "If you'd like to work together, give feedback on a project, or just say hi, send me an email.",

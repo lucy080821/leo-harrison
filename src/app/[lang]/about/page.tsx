@@ -45,10 +45,12 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       <section className="mt-14 border-t border-line pt-8">
         <h2 className="h-display text-2xl">{t.contactTitle[lang]}</h2>
         <p className="mt-2 text-muted">{t.contactBody[lang]}</p>
-        <a href={`mailto:${owner.email}`} className="link-quiet mt-4 inline-block break-all text-xl font-semibold sm:text-2xl">
+        <span className="mt-4 block text-xs font-semibold uppercase tracking-wide text-muted">{t.emailPersonal[lang]}</span>
+        <a href={`mailto:${owner.email}`} className="link-quiet mt-0.5 block w-fit break-all text-xl font-semibold sm:text-2xl">
           {owner.email}
         </a>
-        <a href={`mailto:${owner.workEmail}`} className="link-quiet mt-2 block w-fit break-all text-xl font-semibold sm:text-2xl">
+        <span className="mt-4 block text-xs font-semibold uppercase tracking-wide text-muted">{t.emailWork[lang]}</span>
+        <a href={`mailto:${owner.workEmail}`} className="link-quiet mt-0.5 block w-fit break-all text-xl font-semibold sm:text-2xl">
           {owner.workEmail}
         </a>
         <SocialLinks className="mt-6" />
