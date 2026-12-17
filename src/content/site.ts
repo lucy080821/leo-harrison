@@ -4,6 +4,7 @@ export const owner = {
   name: "Tạ Hoàng Anh Tuấn",
   nick: "Leo",
   email: "tahoanganhtuan1996@gmail.com",
+  workEmail: "leo.harrison@cerno.cloud",
   phone: "+84869603164",
   phoneDisplay: "+84 869 603 164",
   github: "https://github.com/lucy080821",

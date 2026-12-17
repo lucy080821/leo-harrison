@@ -320,6 +320,12 @@ export default async function Home({
             >
               {owner.email}
             </a>
+            <a
+              href={`mailto:${owner.workEmail}`}
+              className="link-quiet mt-2 block w-fit break-all text-xl font-semibold sm:text-2xl"
+            >
+              {owner.workEmail}
+            </a>
             <SocialLinks className="mt-5" />
           </Reveal>
         </section>

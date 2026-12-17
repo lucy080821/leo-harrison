@@ -48,6 +48,9 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         <a href={`mailto:${owner.email}`} className="link-quiet mt-4 inline-block break-all text-xl font-semibold sm:text-2xl">
           {owner.email}
         </a>
+        <a href={`mailto:${owner.workEmail}`} className="link-quiet mt-2 block w-fit break-all text-xl font-semibold sm:text-2xl">
+          {owner.workEmail}
+        </a>
         <SocialLinks className="mt-6" />
       </section>
     </div>
