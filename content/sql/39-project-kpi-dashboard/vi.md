@@ -1,6 +1,6 @@
 # Dự án: bộ truy vấn KPI cho bảng điều khiển
 
-Bài cuối tổng hợp mọi kỹ năng thành sản phẩm thực tế: **bộ truy vấn KPI** nuôi một bảng điều khiển (Cerno, Power BI, Looker…). Công việc của người phân tích dữ liệu.
+Bài cuối tổng hợp mọi kỹ năng thành sản phẩm thực tế: **bộ truy vấn KPI** nuôi một bảng điều khiển (Power BI, Looker…). Công việc của người phân tích dữ liệu.
 
 ## Quy trình
 
