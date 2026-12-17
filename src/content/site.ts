@@ -149,6 +149,17 @@ export type Job = {
 /** Kinh nghiệm làm việc, mới nhất trước. Nguồn: CV và thông tin do chủ trang cung cấp. */
 export const experience: Job[] = [
   {
+    company: "Freelance",
+    role: { vi: "Giáo viên & gia sư tiếng Anh", en: "English Teacher & Tutor" },
+    from: "2022",
+    to: { vi: "nay", en: "present" },
+    points: [
+      { vi: "Soạn bài và xây dựng giáo án cho từng nhóm học viên.", en: "Prepared lessons and built lesson plans for each learner group." },
+      { vi: "Dạy chuyên về ngữ âm và ngữ pháp cho học sinh từ lớp 1 đến lớp 12.", en: "Taught pronunciation and grammar to students from grade 1 to grade 12." },
+      { vi: "Dạy tiếng Anh giao tiếp cho người đi làm.", en: "Taught conversational English to working professionals." },
+    ],
+  },
+  {
     company: "Vinasoy",
     role: { vi: "Giám sát bán hàng", en: "Sales Supervisor" },
     from: "08/2026",
