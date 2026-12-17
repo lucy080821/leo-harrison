@@ -4,6 +4,7 @@ export const owner = {
   name: "Tạ Hoàng Anh Tuấn",
   nick: "Leo",
   email: "tahoanganhtuan1996@gmail.com",
+  workEmail: "leo.harrison@cerno.cloud",
   phone: "+84869603164",
   phoneDisplay: "+84 869 603 164",
   github: "https://github.com/lucy080821",
@@ -160,6 +161,17 @@ export const experience: Job[] = [
     ],
   },
   {
+    company: "Freelance",
+    role: { vi: "Giáo viên & gia sư tiếng Anh tự do", en: "English Teacher & Tutor" },
+    from: "2022",
+    to: { vi: "nay", en: "present" },
+    points: [
+      { vi: "Soạn bài và xây dựng giáo án cho từng nhóm học viên.", en: "Prepared lessons and built lesson plans for each learner group." },
+      { vi: "Dạy chuyên về ngữ âm và ngữ pháp cho học sinh từ lớp 1 đến lớp 12.", en: "Taught pronunciation and grammar to students from grade 1 to grade 12." },
+      { vi: "Dạy tiếng Anh giao tiếp cho người đi làm.", en: "Taught conversational English to working professionals." },
+    ],
+  },
+  {
     company: "DMC Global",
     role: { vi: "Nhân viên kinh doanh quốc tế", en: "International Sales Representative" },
     from: "04/2026",
@@ -283,6 +295,8 @@ export const t = {
   soon: { vi: "Sắp ra mắt", en: "Coming soon" } as L10n,
   lessons: { vi: "bài học", en: "lessons" } as L10n,
   contactTitle: { vi: "Liên hệ", en: "Contact" } as L10n,
+  emailPersonal: { vi: "Cá nhân", en: "Personal" } as L10n,
+  emailWork: { vi: "Công việc", en: "Work" } as L10n,
   contactBody: {
     vi: "Muốn hợp tác, góp ý cho một dự án hay chỉ chào một tiếng, cứ gửi thư điện tử cho mình.",
     en: "If you'd like to work together, give feedback on a project, or just say hi, send me an email.",
