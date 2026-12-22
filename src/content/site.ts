@@ -245,6 +245,36 @@ export const skillGroups: { name: L10n; items: L10n[] }[] = [
 ];
 export const skills: L10n[] = skillGroups.flatMap((g) => g.items);
 
+export type Certificate = {
+  name: string;
+  issuer: L10n;
+  date: L10n;
+  image: string;
+  verifyUrl: string;
+  summary: L10n;
+  points: L10n[];
+};
+
+/** Chứng chỉ, mới nhất trước. Nội dung lấy từ chính văn bản trên chứng chỉ. */
+export const certificates: Certificate[] = [
+  {
+    name: "Google Data Analytics",
+    issuer: { vi: "Chứng chỉ chuyên môn của Google trên Coursera", en: "Google Professional Certificate on Coursera" },
+    date: { vi: "22/12/2026", en: "Dec 22, 2026" },
+    image: "/certificates/google-data-analytics.jpg",
+    verifyUrl: "https://coursera.org/verify/professional-cert/DRJGQPK8RBHM",
+    summary: {
+      vi: "Chương trình gồm 9 khóa học do Google xây dựng, có bài đánh giá thực hành, chuẩn bị cho các vị trí phân tích dữ liệu ở mức khởi đầu.",
+      en: "A nine-course program developed by Google, with hands-on, practice-based assessments, preparing learners for introductory-level data analytics roles.",
+    },
+    points: [
+      { vi: "Quy trình dữ liệu trọn vẹn: đặt câu hỏi, chuẩn bị, làm sạch, phân tích và chia sẻ kết quả", en: "The full data process: ask, prepare, clean, analyze and share" },
+      { vi: "Công cụ: bảng tính, SQL, Tableau và Python", en: "Tools: spreadsheets, SQL, Tableau and Python" },
+      { vi: "Hoàn thành dự án cuối khóa: một nghiên cứu tình huống", en: "Completed the capstone project: a case study" },
+    ],
+  },
+];
+
 export const t = {
   hello: { vi: "Xin chào, mình là", en: "Hi, I'm" } as L10n,
   heroSub: {
@@ -304,6 +334,9 @@ export const t = {
   aboutTitle: { vi: "Giới thiệu", en: "About" } as L10n,
   experienceTitle: { vi: "Kinh nghiệm làm việc", en: "Work experience" } as L10n,
   skillsTitle: { vi: "Kỹ năng", en: "Skills" } as L10n,
+  achievementsTitle: { vi: "Thành tựu", en: "Achievements" } as L10n,
+  verifyCertificate: { vi: "Xác minh trên Coursera", en: "Verify on Coursera" } as L10n,
+  certificateAlt: { vi: "Chứng chỉ", en: "Certificate" } as L10n,
   aboutBody: [
     {
       vi: "Mình chẳng là ai cả, cũng chẳng có gì trong tay. Mình chỉ là một người bình thường với đôi chút hoài bão: không lớn lao, nhưng có thật. Và được đóng góp một điều gì đó cho xã hội là một trong số đó.",
