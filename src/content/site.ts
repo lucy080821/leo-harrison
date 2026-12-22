@@ -4,6 +4,7 @@ export const owner = {
   name: "Tạ Hoàng Anh Tuấn",
   nick: "Leo",
   email: "tahoanganhtuan1996@gmail.com",
+  workEmail: "leo.harrison@cerno.cloud",
   phone: "+84869603164",
   phoneDisplay: "+84 869 603 164",
   github: "https://github.com/lucy080821",
@@ -94,16 +95,17 @@ export const projects: Project[] = [
     host: "cerno.cloud",
     logo: "/projects/cerno.svg",
     shot: "/projects/cerno-d.jpg",
-    tagline: { vi: "Bảng điều khiển từ Google Sheets, đặt biểu đồ tự do", en: "Dashboards from Google Sheets, charts placed freely" },
+    tagline: { vi: "Kho media có AI: sửa video, viết caption, đăng bài", en: "An AI media library: edit video, write captions, publish" },
     summary: {
-      vi: "Chọn cột dữ liệu, kéo biểu đồ và chỉ số lên một khung vẽ tự do, rồi chia sẻ bằng liên kết hoặc nhúng vào trang khác. Không cần biết lập trình.",
-      en: "Pick your columns, drag charts and KPIs onto a free canvas, then share by link or embed in another page. No programming needed.",
+      vi: "Tải video và ảnh lên một thư viện có thẻ và tìm kiếm, để AI nghe lời thoại và xem hình rồi gợi ý caption, sửa nhanh ngay trên trình duyệt, sau đó đăng hoặc hẹn giờ lên nhiều nền tảng. Mọi thứ bắt đầu từ thư viện của bạn, không cần cài đặt.",
+      en: "Upload videos and photos once to a library with tags and search. AI listens to the speech and looks at the frames to suggest captions, you edit quickly in the browser, then publish or schedule to several platforms. It all starts from your library, with nothing to install.",
     },
     points: [
-      { vi: "13 loại biểu đồ, từ cột và đường đến bản đồ nhiệt và đồng hồ đo", en: "13 chart types, from columns and lines to heatmap and gauge" },
-      { vi: "Dữ liệu tự làm mới sau mỗi 2 giờ", en: "Data refreshes automatically every 2 hours" },
-      { vi: "Trợ lý AI chỉnh bảng điều khiển bằng tiếng Việt", en: "An AI assistant that edits the dashboard in plain language" },
-      { vi: "Chia sẻ bằng liên kết, lời mời qua thư điện tử hoặc nhúng vào trang web", en: "Share by link, email invite or iframe" },
+      { vi: "Thư viện video và ảnh có thẻ, bộ lọc và tìm kiếm; video tới 1 GB", en: "Video and photo library with tags, filters and search; videos up to 1 GB" },
+      { vi: "AI nghe lời thoại, xem hình để viết caption riêng cho từng nền tảng", en: "AI listens to the speech and looks at the frames to write a caption for each platform" },
+      { vi: "Sửa nhanh: cắt, ghép, xoá khoảng lặng, thêm chữ, B-roll và phụ đề tự động; video gốc luôn được giữ nguyên", en: "Quick editing: trim, join, remove silences, add text, B-roll and automatic subtitles; the original video is always kept" },
+      { vi: "Đăng hoặc hẹn giờ theo giờ Việt Nam lên Facebook, YouTube, LinkedIn, TikTok và Instagram", en: "Publish or schedule (Vietnam time) to Facebook, YouTube, LinkedIn, TikTok and Instagram" },
+      { vi: "Tách video dài thành nhiều Short bằng AI (gói Trả phí)", en: "Split a long video into several Shorts with AI (paid plan)" },
     ],
   },
   {
@@ -156,6 +158,17 @@ export const experience: Job[] = [
     points: [
       { vi: "Giám sát đội ngũ và kết quả kinh doanh tại điểm bán, đảm bảo chỉ tiêu doanh số.", en: "Supervise the team and sales results at the point of sale, making sure sales targets are met." },
       { vi: "Dùng số liệu bán hàng để theo dõi, báo cáo và đề xuất cải tiến vận hành.", en: "Use sales data to monitor, report and suggest operational improvements." },
+    ],
+  },
+  {
+    company: "Freelance",
+    role: { vi: "Giáo viên & gia sư tiếng Anh tự do", en: "English Teacher & Tutor" },
+    from: "2022",
+    to: { vi: "nay", en: "present" },
+    points: [
+      { vi: "Soạn bài và xây dựng giáo án cho từng nhóm học viên.", en: "Prepared lessons and built lesson plans for each learner group." },
+      { vi: "Dạy chuyên về ngữ âm và ngữ pháp cho học sinh từ lớp 1 đến lớp 12.", en: "Taught pronunciation and grammar to students from grade 1 to grade 12." },
+      { vi: "Dạy tiếng Anh giao tiếp cho người đi làm.", en: "Taught conversational English to working professionals." },
     ],
   },
   {
@@ -278,8 +291,8 @@ export const certificates: Certificate[] = [
 export const t = {
   hello: { vi: "Xin chào, mình là", en: "Hi, I'm" } as L10n,
   heroSub: {
-    vi: "Mình làm Lucy Tutor (học và luyện thi tiếng Anh cùng AI), Cerno (biến Google Sheets thành bảng điều khiển dữ liệu) và Learn With Leo (khóa học lập trình song ngữ, có bài tập tự chấm). Mình cũng làm kênh Tiếng Anh Không Khó trên YouTube và TikTok.",
-    en: "I build Lucy Tutor (learn English and prepare for exams with AI), Cerno (turn Google Sheets into dashboards) and Learn With Leo (a bilingual programming course with auto-checked exercises). I also run the Tiếng Anh Không Khó channel on YouTube and TikTok.",
+    vi: "Mình làm Lucy Tutor (học và luyện thi tiếng Anh cùng AI), Cerno (kho media có AI: sửa video, viết caption, đăng bài) và Learn With Leo (khóa học lập trình song ngữ, có bài tập tự chấm). Mình cũng làm kênh Tiếng Anh Không Khó trên YouTube và TikTok.",
+    en: "I build Lucy Tutor (learn English and prepare for exams with AI), Cerno (an AI media library: edit video, write captions, publish) and Learn With Leo (a bilingual programming course with auto-checked exercises). I also run the Tiếng Anh Không Khó channel on YouTube and TikTok.",
   } as L10n,
   seeProjects: { vi: "Xem các dự án", en: "See my projects" } as L10n,
   startLearning: { vi: "Học lập trình", en: "Learn to code" } as L10n,
@@ -312,14 +325,16 @@ export const t = {
   soon: { vi: "Sắp ra mắt", en: "Coming soon" } as L10n,
   lessons: { vi: "bài học", en: "lessons" } as L10n,
   contactTitle: { vi: "Liên hệ", en: "Contact" } as L10n,
+  emailPersonal: { vi: "Cá nhân", en: "Personal" } as L10n,
+  emailWork: { vi: "Công việc", en: "Work" } as L10n,
   contactBody: {
     vi: "Muốn hợp tác, góp ý cho một dự án hay chỉ chào một tiếng, cứ gửi thư điện tử cho mình.",
     en: "If you'd like to work together, give feedback on a project, or just say hi, send me an email.",
   } as L10n,
   heroRole: { vi: "Chuyên viên phân tích dữ liệu", en: "Data Analyst" } as L10n,
   heroSummary: {
-    vi: "Hơn 10 năm làm kinh doanh ngành hàng tiêu dùng và xuất nhập khẩu. Mình dùng SQL, Python và Power BI để đọc dữ liệu bán hàng, và xây công cụ học tập: Lucy Tutor, Cerno, Learn With Leo.",
-    en: "Over 10 years in consumer-goods sales and import–export. I use SQL, Python and Power BI to read sales data, and I build learning tools: Lucy Tutor, Cerno and Learn With Leo.",
+    vi: "Hơn 10 năm làm kinh doanh ngành hàng tiêu dùng và xuất nhập khẩu. Mình dùng SQL, Python và Power BI để đọc dữ liệu bán hàng, và xây công cụ cho việc học và làm nội dung: Lucy Tutor, Cerno, Learn With Leo.",
+    en: "Over 10 years in consumer-goods sales and import–export. I use SQL, Python and Power BI to read sales data, and I build tools for learning and content creation: Lucy Tutor, Cerno and Learn With Leo.",
   } as L10n,
   objectiveTitle: { vi: "Mục tiêu nghề nghiệp", en: "Career objective" } as L10n,
   objective: {
@@ -391,8 +406,8 @@ export const seo: Record<"home" | "projects" | "learning" | "about" | "english",
   projects: {
     title: { vi: "Dự án: Lucy Tutor, Cerno, Tiếng Anh Không Khó | Leo", en: "Projects: Lucy Tutor, Cerno, Tiếng Anh Không Khó | Leo" },
     description: {
-      vi: "Lucy Tutor học và luyện thi tiếng Anh cùng AI, Cerno tạo bảng điều khiển từ Google Sheets, và kênh Tiếng Anh Không Khó trên YouTube, TikTok.",
-      en: "Lucy Tutor for English learning and exam prep with AI, Cerno for dashboards from Google Sheets, and the Tiếng Anh Không Khó channel on YouTube and TikTok.",
+      vi: "Lucy Tutor học và luyện thi tiếng Anh cùng AI, Cerno là kho media có AI để sửa video, viết caption và đăng bài, và kênh Tiếng Anh Không Khó trên YouTube, TikTok.",
+      en: "Lucy Tutor for English learning and exam prep with AI, Cerno, an AI media library for editing video, writing captions and publishing, and the Tiếng Anh Không Khó channel on YouTube and TikTok.",
     },
   },
   learning: {
@@ -405,8 +420,8 @@ export const seo: Record<"home" | "projects" | "learning" | "about" | "english",
   about: {
     title: { vi: "Giới thiệu | Leo – Tạ Hoàng Anh Tuấn", en: "About | Leo – Tạ Hoàng Anh Tuấn" },
     description: {
-      vi: "Tạ Hoàng Anh Tuấn (Leo) làm công cụ giúp việc học và đọc dữ liệu dễ hơn: Lucy Tutor, Cerno, Learn With Leo và kênh Tiếng Anh Không Khó.",
-      en: "Tạ Hoàng Anh Tuấn (Leo) builds tools that make learning and reading data easier: Lucy Tutor, Cerno, Learn With Leo and the Tiếng Anh Không Khó channel.",
+      vi: "Tạ Hoàng Anh Tuấn (Leo) làm công cụ giúp việc học và làm nội dung dễ hơn: Lucy Tutor, Cerno, Learn With Leo và kênh Tiếng Anh Không Khó.",
+      en: "Tạ Hoàng Anh Tuấn (Leo) builds tools that make learning and content creation easier: Lucy Tutor, Cerno, Learn With Leo and the Tiếng Anh Không Khó channel.",
     },
   },
   english: {
