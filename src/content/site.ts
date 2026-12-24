@@ -50,7 +50,7 @@ export type Project = {
   links?: { label: L10n; url: string }[];
   /** Kênh nội dung: hiện danh sách kênh thay cho ảnh chụp màn hình. */
   channels?: { name: string; handle: string; url: string }[];
-  /** Số liệu kênh (nhập tay từ YouTube Studio), kèm ngày lấy số liệu. */
+  /** Số liệu kênh (số công khai trên trang kênh YouTube), kèm ngày lấy số liệu. */
   channelStats?: { asOf: string; items: { n: L10n; label: L10n }[] };
   tagline: L10n;
   summary: L10n;
@@ -115,12 +115,11 @@ export const projects: Project[] = [
     host: "YouTube, TikTok",
     logo: "/projects/tienganhkhongkho.png",
     channelStats: {
-      asOf: "21/11/2026",
+      asOf: "24/12/2026",
       items: [
-        { n: { vi: "81", en: "81" }, label: { vi: "người đăng ký YouTube", en: "YouTube subscribers" } },
-        { n: { vi: "+39", en: "+39" }, label: { vi: "người đăng ký mới trong 28 ngày", en: "new subscribers in 28 days" } },
-        { n: { vi: "10,1 nghìn", en: "10.1K" }, label: { vi: "lượt xem trong 28 ngày", en: "views in 28 days" } },
-        { n: { vi: "47,6", en: "47.6" }, label: { vi: "giờ xem trong 28 ngày", en: "hours watched in 28 days" } },
+        { n: { vi: "139", en: "139" }, label: { vi: "người đăng ký YouTube", en: "YouTube subscribers" } },
+        { n: { vi: "38.060", en: "38,060" }, label: { vi: "tổng lượt xem", en: "total views" } },
+        { n: { vi: "73", en: "73" }, label: { vi: "video trên kênh", en: "videos on the channel" } },
       ],
     },
     tagline: { vi: "Kênh chia sẻ tiếng Anh trên YouTube và TikTok", en: "An English-learning channel on YouTube and TikTok" },
