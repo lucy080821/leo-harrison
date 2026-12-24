@@ -262,7 +262,7 @@ export type Certificate = {
   issuer: L10n;
   date: L10n;
   image: string;
-  verifyUrl: string;
+  verifyUrl?: string;
   summary: L10n;
   points: L10n[];
 };
@@ -283,6 +283,20 @@ export const certificates: Certificate[] = [
       { vi: "Quy trình dữ liệu trọn vẹn: đặt câu hỏi, chuẩn bị, làm sạch, phân tích và chia sẻ kết quả", en: "The full data process: ask, prepare, clean, analyze and share" },
       { vi: "Công cụ: bảng tính, SQL, Tableau và Python", en: "Tools: spreadsheets, SQL, Tableau and Python" },
       { vi: "Hoàn thành dự án cuối khóa: một nghiên cứu tình huống", en: "Completed the capstone project: a case study" },
+    ],
+  },
+  {
+    name: "TESOL",
+    issuer: { vi: "Chứng chỉ của Madison School of Professional Development", en: "Certificate from Madison School of Professional Development" },
+    date: { vi: "21/01/2022", en: "Jan 21, 2022" },
+    image: "/certificates/tesol.jpg",
+    summary: {
+      vi: "Teaching English to Speakers of Other Languages: chứng chỉ giảng dạy tiếng Anh cho người nói ngôn ngữ khác.",
+      en: "Teaching English to Speakers of Other Languages: a certificate in teaching English to people whose first language is not English.",
+    },
+    points: [
+      { vi: "Chuyên môn: giảng dạy tiếng Anh như một ngoại ngữ hoặc ngôn ngữ thứ hai", en: "Focus: teaching English as a foreign or second language" },
+      { vi: "Đạt đầy đủ yêu cầu của chương trình do trường đề ra", en: "Met all the requirements set by the school" },
     ],
   },
 ];

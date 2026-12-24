@@ -291,7 +291,7 @@ export default async function Home({
             </h2>
           </Reveal>
           {certificates.map((c) => (
-            <Reveal key={c.verifyUrl}>
+            <Reveal key={c.image}>
               <article className="mt-8 grid items-center gap-8 md:grid-cols-2 md:gap-12">
                 <div>
                   <h3 className="h-display text-2xl">{c.name}</h3>
@@ -307,14 +307,16 @@ export default async function Home({
                       <li key={i}>{pt[lang]}</li>
                     ))}
                   </ul>
-                  <a
-                    href={c.verifyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary mt-6 inline-block text-sm"
-                  >
-                    {t.verifyCertificate[lang]} ↗
-                  </a>
+                  {c.verifyUrl && (
+                    <a
+                      href={c.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary mt-6 inline-block text-sm"
+                    >
+                      {t.verifyCertificate[lang]} ↗
+                    </a>
+                  )}
                 </div>
                 <a
                   href={c.image}
