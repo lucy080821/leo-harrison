@@ -13,6 +13,7 @@ import { ScrollBackground } from "@/components/ScrollBackground";
 import { SocialLinks } from "@/components/SocialLinks";
 import { categories, coursesOf, statisticsCourse } from "@/content/registry";
 import {
+  certificates,
   experience,
   heroLine,
   owner,
@@ -76,6 +77,7 @@ export default async function Home({
     { id: "about", label: t.aboutTitle[lang] },
     { id: "experience", label: t.experienceTitle[lang] },
     { id: "skills", label: t.skillsTitle[lang] },
+    { id: "achievements", label: t.achievementsTitle[lang] },
     { id: "projects", label: t.projectsTitle[lang] },
     { id: "learning", label: t.learningTitle[lang] },
     { id: "contact", label: t.contactTitle[lang] },
@@ -278,6 +280,64 @@ export default async function Home({
           </div>
         </section>
 
+        <section
+          id="achievements"
+          aria-labelledby="achievements-h"
+          className="py-12"
+        >
+          <Reveal>
+            <h2 id="achievements-h" className="h-display sec-h text-3xl">
+              {t.achievementsTitle[lang]}
+            </h2>
+          </Reveal>
+          {certificates.map((c) => (
+            <Reveal key={c.image}>
+              <article className="mt-8 grid items-center gap-8 md:grid-cols-2 md:gap-12">
+                <div>
+                  <h3 className="h-display text-2xl">{c.name}</h3>
+                  <p className="mt-1 font-medium text-brand">
+                    {c.issuer[lang]}
+                  </p>
+                  <p className="text-sm text-muted">{c.date[lang]}</p>
+                  <p className="mt-4 leading-relaxed text-muted">
+                    {c.summary[lang]}
+                  </p>
+                  <ul className="mt-4 list-disc space-y-1.5 pl-5 text-[0.95rem] marker:text-brand">
+                    {c.points.map((pt, i) => (
+                      <li key={i}>{pt[lang]}</li>
+                    ))}
+                  </ul>
+                  {c.verifyUrl && (
+                    <a
+                      href={c.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary mt-6 inline-block text-sm"
+                    >
+                      {t.verifyCertificate[lang]} ↗
+                    </a>
+                  )}
+                </div>
+                <a
+                  href={c.image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block overflow-hidden rounded-lg border border-line shadow-sm"
+                >
+                  <Image
+                    src={c.image}
+                    alt={`${t.certificateAlt[lang]} ${c.name}, ${owner.name}`}
+                    width={1400}
+                    height={1082}
+                    sizes="(min-width: 768px) 40vw, 92vw"
+                    className="h-auto w-full"
+                  />
+                </a>
+              </article>
+            </Reveal>
+          ))}
+        </section>
+
         <section id="projects" aria-labelledby="projects-h" className="py-12">
           <Reveal>
             <h2 id="projects-h" className="h-display sec-h text-3xl">
@@ -314,11 +374,19 @@ export default async function Home({
               {t.contactTitle[lang]}
             </h2>
             <p className="mt-2 max-w-xl text-muted">{t.contactBody[lang]}</p>
+            <span className="mt-4 block text-xs font-semibold uppercase tracking-wide text-muted">{t.emailPersonal[lang]}</span>
             <a
               href={`mailto:${owner.email}`}
-              className="link-quiet mt-5 inline-block break-all text-xl font-semibold sm:text-2xl"
+              className="link-quiet mt-0.5 block w-fit break-all text-xl font-semibold sm:text-2xl"
             >
               {owner.email}
+            </a>
+            <span className="mt-4 block text-xs font-semibold uppercase tracking-wide text-muted">{t.emailWork[lang]}</span>
+            <a
+              href={`mailto:${owner.workEmail}`}
+              className="link-quiet mt-0.5 block w-fit break-all text-xl font-semibold sm:text-2xl"
+            >
+              {owner.workEmail}
             </a>
             <SocialLinks className="mt-5" />
           </Reveal>

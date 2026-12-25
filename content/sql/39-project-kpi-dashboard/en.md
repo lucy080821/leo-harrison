@@ -1,6 +1,6 @@
 # Project: a KPI query set for a dashboard
 
-The final lesson pulls every skill into a real product: a **KPI query set** feeding a dashboard (Cerno, Power BI, Looker…). The data analyst's job.
+The final lesson pulls every skill into a real product: a **KPI query set** feeding a dashboard (Power BI, Looker…). The data analyst's job.
 
 ## The workflow
 

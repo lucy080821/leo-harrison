@@ -46,7 +46,7 @@ Build production (để deploy VPS): `npm run build && npm start`.
 | Đường dẫn | Nội dung |
 |---|---|
 | `/vi`, `/en` | Trang chủ portfolio (câu mở đầu song ngữ, dự án, học, liên hệ) |
-| `/projects` | Lucy Tutor và Cerno |
+| `/projects` | Lucy Tutor, Cerno và kênh Tiếng Anh Không Khó |
 | `/learning` | Danh mục học: Lập trình (Learn With Leo), Tiếng Anh chuyên sâu (sắp ra mắt) |
 | `/learning/programming/...` | Learn With Leo: lộ trình, khoá học, bài học |
 | `/about` | Giới thiệu và liên hệ |
