@@ -1,0 +1,87 @@
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+export const fits = ["Cao", "Khá", "Có điều kiện"] as const;
+export const statuses = ["Chưa nộp", "Đã nộp", "Bỏ qua"] as const;
+export type Status = (typeof statuses)[number];
+
+export type Job = {
+  fit: (typeof fits)[number];
+  title: string;
+  url: string;
+  connects: number | null;
+  budget: string;
+  proposals: string;
+  group: string;
+  client: string;
+  why: string;
+  note: string;
+  applied: boolean;
+  isNew?: boolean;
+};
+
+export type UpworkData = {
+  updatedAt: string;
+  connects: number;
+  profile: { name: string; title: string; url: string; rate: string; location: string; languages: string; reviews: string; skills: string[] };
+  jobs: Job[];
+};
+
+/** Mã job (~02...) trong link Upwork: giữ nguyên giữa các lần cập nhật nên dùng làm khoá trạng thái. */
+export const jobId = (url: string) => /^https:\/\/www\.upwork\.com\/jobs\/(~\d+)(\?|$)/.exec(url)?.[1];
+
+const texts = (o: Record<string, unknown>, keys: string[]) => keys.every((k) => typeof o?.[k] === "string");
+
+/** Đọc và kiểm tra tệp tải lên; sai định dạng thì báo lỗi để không ghi đè dữ liệu đang tốt. */
+export function parseUpwork(json: string): UpworkData {
+  const d = JSON.parse(json);
+  if (!d || Number.isNaN(Date.parse(d.updatedAt)) || typeof d.connects !== "number") throw new Error("Thiếu updatedAt hoặc connects");
+  const p = d.profile;
+  if (!texts(p, ["name", "title", "url", "rate", "location", "languages", "reviews"]) || !p.url.startsWith("https://www.upwork.com/"))
+    throw new Error("Phần profile không hợp lệ");
+  if (!Array.isArray(p.skills) || !p.skills.every((s: unknown) => typeof s === "string")) throw new Error("Phần skills không hợp lệ");
+  if (!Array.isArray(d.jobs)) throw new Error("Thiếu danh sách jobs");
+  d.jobs.forEach((j: Job, i: number) => {
+    if (
+      !texts(j, ["title", "url", "budget", "proposals", "group", "client", "why", "note"]) ||
+      !jobId(j.url) ||
+      !fits.includes(j.fit) ||
+      !(j.connects === null || typeof j.connects === "number")
+    )
+      throw new Error(`Job thứ ${i + 1} không hợp lệ`);
+  });
+  return d;
+}
+
+// Trên Hostinger đặt ADMIN_DATA_DIR ra ngoài thư mục web, vì mỗi lần deploy thư mục web bị thay mới.
+const file = (name: string) => path.join(/*turbopackIgnore: true*/ process.env.ADMIN_DATA_DIR || path.join(process.cwd(), "data"), name);
+
+async function read(name: string) {
+  try {
+    return await readFile(file(name), "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
+}
+
+/** Ghi ra tệp tạm rồi đổi tên, để đang ghi mà lỗi thì tệp cũ vẫn nguyên. */
+async function write(name: string, data: unknown) {
+  await mkdir(path.dirname(file(name)), { recursive: true });
+  await writeFile(file(`${name}.tmp`), JSON.stringify(data, null, 2), { mode: 0o600 });
+  await rename(file(`${name}.tmp`), file(name));
+}
+
+export async function getUpwork() {
+  const s = await read("upwork.json");
+  return s === null ? null : parseUpwork(s);
+}
+export const saveUpwork = (d: UpworkData) => write("upwork.json", d);
+
+export async function getStatuses(): Promise<Record<string, Status>> {
+  return JSON.parse((await read("upwork-status.json")) ?? "{}");
+}
+// shortcut: đọc rồi ghi không khoá tệp, chỉ đúng khi một người dùng; nhiều người thì chuyển sang cơ sở dữ liệu.
+export async function saveStatus(id: string, status: Status) {
+  await write("upwork-status.json", { ...(await getStatuses()), [id]: status });
+}
