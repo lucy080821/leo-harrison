@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dữ liệu cá nhân của trang /admin (repo công khai, không commit)
+/data/

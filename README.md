@@ -104,3 +104,9 @@ PYTHON_VERIFY=.venv/bin/python node scripts/verify.mjs python-data   # hoặc ma
 ```
 
 Script mở từng bài tập trong Chromium (Playwright) và xác nhận: **đáp án đạt mọi check**, **đề khởi đầu chưa đạt hết**, và mỗi bài có đủ `vi.md`/`en.md`. Hãy chạy nó sau mỗi lần thêm hoặc sửa bài.
+
+## Trang quản trị `/admin`
+
+- Đăng nhập bằng hộp thoại của trình duyệt. Đặt `ADMIN_PASSWORD` (và `ADMIN_USER` nếu không muốn dùng `admin`) trong `.env.local` hoặc biến môi trường trên máy chủ. Chưa đặt mật khẩu thì trang luôn bị khoá. Chỉ dùng qua HTTPS.
+- Mục hiện có: Remote jobs / Upwork, đọc từ `data/upwork.json`. Tệp này là ảnh chụp dữ liệu, không tự cập nhật, và không được commit vì repo công khai.
+- Thêm mục mới: thêm vào `nav` trong `src/app/admin/layout.tsx` rồi tạo trang trong `src/app/admin/`.
