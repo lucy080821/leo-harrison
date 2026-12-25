@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { getStatuses, getUpwork, jobId, parseUpwork, saveStatus, saveUpwork } from "../src/lib/upwork.ts";
+import { getStatuses, getUpwork, jobId, parseUpwork, refreshState, saveStatus, saveUpwork } from "../src/lib/upwork.ts";
 
 const job = { fit: "Cao", title: "t", url: "https://www.upwork.com/jobs/~021?utm_source=x", connects: 8, budget: "", proposals: "", group: "", client: "", why: "", note: "", applied: false };
 const data = {
@@ -29,4 +29,12 @@ await saveStatus("~022", "Bỏ qua");
 await saveUpwork(data);
 assert.deepEqual(await getStatuses(), { "~021": "Đã nộp", "~022": "Bỏ qua" });
 assert.deepEqual(readdirSync(process.env.ADMIN_DATA_DIR).sort(), ["upwork-status.json", "upwork.json"]);
+
+const r = { startedAt: "2026-12-25T07:00:00Z", url: "" };
+const at = (t) => Date.parse(`2026-12-25T${t}Z`);
+assert.equal(refreshState(null, data.updatedAt), "idle");
+assert.equal(refreshState(r, "2026-12-25T06:00:00Z", at("07:10:00")), "running");
+assert.equal(refreshState(r, undefined, at("07:10:00")), "running");
+assert.equal(refreshState(r, "2026-12-25T06:00:00Z", at("07:31:00")), "failed");
+assert.equal(refreshState(r, "2026-12-25T07:05:00Z", at("07:10:00")), "idle");
 console.log("ok");

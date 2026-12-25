@@ -109,6 +109,7 @@ Script mở từng bài tập trong Chromium (Playwright) và xác nhận: **đ�
 
 - Đăng nhập bằng hộp thoại của trình duyệt. Đặt `ADMIN_PASSWORD` (và `ADMIN_USER` nếu không muốn dùng `admin`) trong `.env.local` hoặc biến môi trường trên máy chủ. Chưa đặt mật khẩu thì trang luôn bị khoá. Chỉ dùng qua HTTPS.
 - Mục hiện có: Remote jobs / Upwork. Bấm "Tải lên" để thay danh sách bằng tệp `upwork.json` mới; trạng thái (Chưa nộp, Đã nộp, Bỏ qua) lưu riêng nên không mất.
+- Nút "Tìm job mới" gọi một lịch của Claude (claude.ai/code/routines) để tìm job và ghi đè `upwork.json` trong `ADMIN_DATA_DIR`. Cần `UPWORK_FIRE_URL` và `UPWORK_FIRE_TOKEN` lấy ở mục API của lịch đó; mỗi lần bấm tốn hạn mức Claude.
 - Đặt `ADMIN_DATA_DIR` là một thư mục nằm ngoài thư mục web (ví dụ `/home/<tài khoản>/leo-admin-data`), vì mỗi lần deploy thư mục web bị thay mới. Không đặt thì dùng `data/` trong dự án (không commit vì repo công khai).
 - Kiểm tra: `node --experimental-strip-types scripts/admin-auth.test.mjs` và `scripts/upwork-data.test.mjs`.
 - Thêm mục mới: thêm vào `nav` trong `src/app/admin/layout.tsx` rồi tạo trang trong `src/app/admin/`.

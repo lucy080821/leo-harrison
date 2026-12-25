@@ -6,7 +6,9 @@ import { uploadData } from "./actions";
 export function UploadForm() {
   const [message, action, pending] = useActionState(uploadData, "");
   return (
-    <form action={action} className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+    <details className="mt-3 text-sm">
+      <summary className="cursor-pointer text-muted">Tải tệp lên bằng tay</summary>
+      <form action={action} className="mt-3 flex flex-wrap items-center gap-3 text-sm">
       <label className="font-medium" htmlFor="upwork-file">
         Tệp job mới (upwork.json)
       </label>
@@ -24,6 +26,7 @@ export function UploadForm() {
       <p role="status" className="basis-full empty:hidden">
         {message}
       </p>
-    </form>
+      </form>
+    </details>
   );
 }

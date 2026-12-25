@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { isAdmin } from "@/lib/adminAuth";
-import { fits, getStatuses, getUpwork, jobId, statuses, type Job, type Status } from "@/lib/upwork";
+import { fits, getRefresh, getStatuses, getUpwork, jobId, refreshState, statuses, type Job, type Status } from "@/lib/upwork";
 import { setStatus } from "./actions";
+import { FindJobs } from "./FindJobs";
 import { UploadForm } from "./UploadForm";
 
 export const metadata: Metadata = { title: "Upwork" };
@@ -70,14 +71,29 @@ function JobRow({ job: j, connects, status }: { job: Job; connects: number; stat
 export default async function UpworkPage() {
   // Kiểm tra lại ngay tại chỗ đọc dữ liệu, không chỉ dựa vào proxy.
   if (!isAdmin((await headers()).get("authorization"))) notFound();
-  const [data, saved] = await Promise.all([getUpwork(), getStatuses()]);
+  const [loaded, saved, refresh] = await Promise.all([
+    // Tệp do lượt tìm job ghi từ ngoài vào: hỏng thì vẫn mở được trang để tìm hoặc tải lại.
+    getUpwork().catch((e) => {
+      console.error("upwork.json hỏng", e);
+      return "broken" as const;
+    }),
+    getStatuses(),
+    getRefresh(),
+  ]);
+  const data = loaded === "broken" ? null : loaded;
+  const controls = (
+    <>
+      <FindJobs state={refreshState(refresh, data?.updatedAt)} url={refresh?.url} />
+      <UploadForm />
+    </>
+  );
 
   if (!data)
     return (
       <>
         <h1 className="h-display text-3xl">Upwork</h1>
-        <p className="mt-3 text-muted">Chưa có dữ liệu. Tải tệp upwork.json lên để bắt đầu.</p>
-        <UploadForm />
+        <p className="mt-3 text-muted">{loaded === "broken" ? "Tệp dữ liệu bị hỏng." : "Chưa có dữ liệu."} Bấm Tìm job mới để lấy lại.</p>
+        {controls}
       </>
     );
 
@@ -95,7 +111,7 @@ export default async function UpworkPage() {
         Cập nhật lúc {new Date(data.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}. Số
         proposal và trạng thái trên Upwork thay đổi từng giờ.
       </p>
-      <UploadForm />
+      {controls}
 
       <section aria-labelledby="profile" className="mt-6 rounded-xl border border-line bg-surface p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">

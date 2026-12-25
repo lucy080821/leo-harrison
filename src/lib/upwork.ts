@@ -85,3 +85,16 @@ export async function getStatuses(): Promise<Record<string, Status>> {
 export async function saveStatus(id: string, status: Status) {
   await write("upwork-status.json", { ...(await getStatuses()), [id]: status });
 }
+
+export type Refresh = { startedAt: string; url: string };
+/** Lượt tìm job gần nhất do nút "Tìm job mới" gọi; url là phiên Claude đang chạy. */
+export async function getRefresh(): Promise<Refresh | null> {
+  return JSON.parse((await read("upwork-refresh.json")) ?? "null");
+}
+export const saveRefresh = (r: Refresh) => write("upwork-refresh.json", r);
+
+/** running: chưa có dữ liệu mới hơn lúc bấm. Quá 30 phút coi như lượt đó hỏng, để bấm lại được. */
+export function refreshState(r: Refresh | null, updatedAt: string | undefined, now = Date.now()) {
+  if (!r || (updatedAt && Date.parse(updatedAt) >= Date.parse(r.startedAt))) return "idle";
+  return now - Date.parse(r.startedAt) < 30 * 60_000 ? "running" : "failed";
+}
