@@ -1,9 +1,17 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+/** Mỗi nguồn một trang, một tệp dữ liệu <nguồn>.json và một tệp trạng thái riêng. */
+export const sources = {
+  upwork: { name: "Upwork", profileUrl: "https://www.upwork.com/", jobUrl: /^https:\/\/www\.upwork\.com\/jobs\/(~\d+)(\?|$)/, newLabel: "Ngoài sheet" },
+  indeed: { name: "Indeed", profileUrl: "https://profile.indeed.com", jobUrl: /^https:\/\/to\.indeed\.com\/[a-z0-9]+$/, newLabel: "Mới" },
+} as const;
+export type Source = keyof typeof sources;
+export const isSource = (s: string): s is Source => Object.hasOwn(sources, s);
+
 export const fits = ["Cao", "Khá", "Có điều kiện"] as const;
 export const statuses = ["Chưa nộp", "Đã nộp", "Bỏ qua"] as const;
-/** Đánh giá của Claude: có nên tốn Connects cho job này không. */
+/** Đánh giá của Claude: có nên nộp job này không. */
 export const verdicts = ["Nên nộp", "Cân nhắc", "Không nên"] as const;
 export type Status = (typeof statuses)[number];
 
@@ -11,9 +19,13 @@ export type Job = {
   fit: (typeof fits)[number];
   title: string;
   url: string;
-  connects: number | null;
+  /** Chỉ Upwork có. */
+  connects?: number | null;
+  proposals?: string;
+  /** Chỉ Indeed có. */
+  company?: string;
+  posted?: string;
   budget: string;
-  proposals: string;
   group: string;
   client: string;
   why: string;
@@ -23,27 +35,29 @@ export type Job = {
   advice?: { verdict: (typeof verdicts)[number]; reason: string };
 };
 
-/** Một phần của hồ sơ Upwork (kinh nghiệm, học vấn, portfolio...), chữ giữ nguyên như trên Upwork. */
+/** Một phần của hồ sơ (kinh nghiệm, học vấn, portfolio...), chữ giữ nguyên như trên trang gốc. */
 export type ProfileSection = { title: string; items: { name: string; sub?: string; text?: string }[] };
 
-export type UpworkData = {
+export type JobsData = {
   updatedAt: string;
-  connects: number;
+  connects?: number;
   profile: { name: string; title: string; url: string; rate: string; location: string; languages: string; reviews: string; skills: string[]; overview?: string; sections?: ProfileSection[] };
   jobs: Job[];
 };
 
-/** Mã job (~02...) trong link Upwork: giữ nguyên giữa các lần cập nhật nên dùng làm khoá trạng thái. */
-export const jobId = (url: string) => /^https:\/\/www\.upwork\.com\/jobs\/(~\d+)(\?|$)/.exec(url)?.[1];
+/** Khoá trạng thái, phải giữ nguyên giữa các lần cập nhật. Indeed đổi link sau mỗi lần tìm nên dùng công ty và tên job. */
+export const jobKey = (source: Source, j: Job) => (source === "upwork" ? sources.upwork.jobUrl.exec(j.url)![1] : `${j.company} | ${j.title}`.toLowerCase());
 
 const texts = (o: Record<string, unknown>, keys: string[]) => keys.every((k) => typeof o?.[k] === "string");
 
 /** Đọc và kiểm tra tệp tải lên; sai định dạng thì báo lỗi để không ghi đè dữ liệu đang tốt. */
-export function parseUpwork(json: string): UpworkData {
+export function parseJobs(source: Source, json: string): JobsData {
+  const { profileUrl, jobUrl } = sources[source];
+  const upwork = source === "upwork";
   const d = JSON.parse(json);
-  if (!d || Number.isNaN(Date.parse(d.updatedAt)) || typeof d.connects !== "number") throw new Error("Thiếu updatedAt hoặc connects");
+  if (!d || Number.isNaN(Date.parse(d.updatedAt)) || (upwork && typeof d.connects !== "number")) throw new Error("Thiếu updatedAt hoặc connects");
   const p = d.profile;
-  if (!texts(p, ["name", "title", "url", "rate", "location", "languages", "reviews"]) || !p.url.startsWith("https://www.upwork.com/"))
+  if (!texts(p, ["name", "title", "url", "rate", "location", "languages", "reviews"]) || !p.url.startsWith(profileUrl))
     throw new Error("Phần profile không hợp lệ");
   if (!Array.isArray(p.skills) || !p.skills.every((s: unknown) => typeof s === "string")) throw new Error("Phần skills không hợp lệ");
   const optional = (v: unknown) => v === undefined || typeof v === "string";
@@ -55,10 +69,10 @@ export function parseUpwork(json: string): UpworkData {
   if (!Array.isArray(d.jobs)) throw new Error("Thiếu danh sách jobs");
   d.jobs.forEach((j: Job, i: number) => {
     if (
-      !texts(j, ["title", "url", "budget", "proposals", "group", "client", "why", "note"]) ||
-      !jobId(j.url) ||
+      !texts(j, ["title", "url", "budget", "group", "client", "why", "note", ...(upwork ? ["proposals"] : ["company", "posted"])]) ||
+      !jobUrl.test(j.url) ||
       !fits.includes(j.fit) ||
-      !(j.connects === null || typeof j.connects === "number") ||
+      (upwork && j.connects !== null && typeof j.connects !== "number") ||
       !(j.advice === undefined || (texts(j.advice, ["reason"]) && verdicts.includes(j.advice.verdict)))
     )
       throw new Error(`Job thứ ${i + 1} không hợp lệ`);
@@ -85,26 +99,26 @@ async function write(name: string, data: unknown) {
   await rename(file(`${name}.tmp`), file(name));
 }
 
-export async function getUpwork() {
-  const s = await read("upwork.json");
-  return s === null ? null : parseUpwork(s);
+export async function getJobs(source: Source) {
+  const s = await read(`${source}.json`);
+  return s === null ? null : parseJobs(source, s);
 }
-export const saveUpwork = (d: UpworkData) => write("upwork.json", d);
+export const saveJobs = (source: Source, d: JobsData) => write(`${source}.json`, d);
 
-export async function getStatuses(): Promise<Record<string, Status>> {
-  return JSON.parse((await read("upwork-status.json")) ?? "{}");
+export async function getStatuses(source: Source): Promise<Record<string, Status>> {
+  return JSON.parse((await read(`${source}-status.json`)) ?? "{}");
 }
 // shortcut: đọc rồi ghi không khoá tệp, chỉ đúng khi một người dùng; nhiều người thì chuyển sang cơ sở dữ liệu.
-export async function saveStatus(id: string, status: Status) {
-  await write("upwork-status.json", { ...(await getStatuses()), [id]: status });
+export async function saveStatus(source: Source, id: string, status: Status) {
+  await write(`${source}-status.json`, { ...(await getStatuses(source)), [id]: status });
 }
 
 export type Refresh = { startedAt: string; url: string };
 /** Lượt tìm job gần nhất do nút "Tìm job mới" gọi; url là phiên Claude đang chạy. */
-export async function getRefresh(): Promise<Refresh | null> {
-  return JSON.parse((await read("upwork-refresh.json")) ?? "null");
+export async function getRefresh(source: Source): Promise<Refresh | null> {
+  return JSON.parse((await read(`${source}-refresh.json`)) ?? "null");
 }
-export const saveRefresh = (r: Refresh) => write("upwork-refresh.json", r);
+export const saveRefresh = (source: Source, r: Refresh) => write(`${source}-refresh.json`, r);
 
 /** running: chưa có dữ liệu mới hơn lúc bấm. Quá 30 phút coi như lượt đó hỏng, để bấm lại được. */
 export function refreshState(r: Refresh | null, updatedAt: string | undefined, now = Date.now()) {

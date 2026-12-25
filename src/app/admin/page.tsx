@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Mới có một mục nên vào thẳng mục đó.
+// Chưa có trang tổng quan nên vào thẳng mục đầu.
 export default function AdminPage() {
   redirect("/admin/remote-jobs/upwork");
 }

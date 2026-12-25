@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
+import type { Source } from "@/lib/remoteJobs";
 import { findJobs } from "./actions";
 
-export function FindJobs({ state, url }: { state: "idle" | "running" | "failed"; url?: string }) {
+export function FindJobs({ source, state, url }: { source: Source; state: "idle" | "running" | "failed"; url?: string }) {
   const router = useRouter();
-  const [message, action, pending] = useActionState(findJobs, "");
+  const [message, action, pending] = useActionState(findJobs.bind(null, source), "");
   const running = state === "running";
 
   useEffect(() => {

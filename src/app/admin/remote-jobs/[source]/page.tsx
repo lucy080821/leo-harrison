@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { isAdmin } from "@/lib/adminAuth";
-import { fits, getRefresh, getStatuses, getUpwork, jobId, refreshState, statuses, type Job, type Status, type UpworkData } from "@/lib/upwork";
+import { fits, getJobs, getRefresh, getStatuses, isSource, jobKey, refreshState, sources, statuses, type Job, type JobsData, type Source, type Status } from "@/lib/remoteJobs";
 import { setStatus } from "./actions";
 import { FindJobs } from "./FindJobs";
 import { UploadForm } from "./UploadForm";
 
-export const metadata: Metadata = { title: "Upwork" };
+type Props = { params: Promise<{ source: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { source } = await params;
+  return { title: isSource(source) ? sources[source].name : undefined };
+}
 
 function connectsText(cost: number | null, have: number) {
   if (cost === null) return "Chưa rõ số Connects";
@@ -17,7 +22,12 @@ function connectsText(cost: number | null, have: number) {
 
 const verdictColor = { "Nên nộp": "text-ok", "Cân nhắc": "text-brand", "Không nên": "text-bad" };
 
-function JobRow({ job: j, connects, status }: { job: Job; connects: number; status: Status }) {
+function JobRow({ source, job: j, connects, status }: { source: Source; job: Job; connects?: number; status: Status }) {
+  const { name, newLabel } = sources[source];
+  const facts =
+    source === "upwork"
+      ? [["Ngân sách", j.budget], ["Phí nộp", connectsText(j.connects ?? null, connects ?? 0)], ["Proposal", j.proposals]]
+      : [["Lương", j.budget], ["Ngày đăng", j.posted]];
   return (
     <li className="grid gap-x-6 gap-y-3 p-5 lg:grid-cols-[1fr_16rem]">
       <div className="min-w-0">
@@ -25,7 +35,7 @@ function JobRow({ job: j, connects, status }: { job: Job; connects: number; stat
           <a href={j.url} target="_blank" rel="noreferrer" className="link-quiet">
             {j.title}
           </a>
-          {j.isNew && <span className="ml-2 whitespace-nowrap rounded bg-brandsoft px-2 py-0.5 text-xs font-semibold">Ngoài sheet</span>}
+          {j.isNew && <span className="ml-2 whitespace-nowrap rounded bg-brandsoft px-2 py-0.5 text-xs font-semibold">{newLabel}</span>}
         </h3>
         <p className="mt-1 text-sm text-muted">{j.client}</p>
         <p className="mt-3 text-sm">
@@ -43,24 +53,19 @@ function JobRow({ job: j, connects, status }: { job: Job; connects: number; stat
           </p>
         )}
         <a href={j.url} target="_blank" rel="noreferrer" className="mt-3 inline-block font-semibold text-brand underline underline-offset-4">
-          Đọc job trên Upwork
+          Đọc job trên {name}
         </a>
       </div>
       <div>
         <dl className="space-y-1 text-sm">
-          {[
-            ["Ngân sách", j.budget],
-            ["Phí nộp", connectsText(j.connects, connects)],
-            ["Proposal", j.proposals],
-            ["Nhóm", j.group],
-          ].map(([k, v]) => (
+          {[...facts, ["Nhóm", j.group]].map(([k, v]) => (
             <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-2">
               <dt className="text-muted">{k}</dt>
               <dd className="font-medium">{v}</dd>
             </div>
           ))}
         </dl>
-        <form action={setStatus.bind(null, jobId(j.url)!)} role="group" aria-label={`Trạng thái: ${j.title}`} className="mt-3 flex flex-wrap gap-1.5">
+        <form action={setStatus.bind(null, source, jobKey(source, j))} role="group" aria-label={`Trạng thái: ${j.title}`} className="mt-3 flex flex-wrap gap-1.5">
           {statuses.map((s) => (
             <button
               key={s}
@@ -78,7 +83,7 @@ function JobRow({ job: j, connects, status }: { job: Job; connects: number; stat
   );
 }
 
-function Profile({ profile: p }: { profile: UpworkData["profile"] }) {
+function Profile({ profile: p }: { profile: JobsData["profile"] }) {
   return (
     <section
       aria-labelledby="profile"
@@ -125,37 +130,40 @@ function Profile({ profile: p }: { profile: UpworkData["profile"] }) {
   );
 }
 
-export default async function UpworkPage() {
+export default async function JobsPage({ params }: Props) {
   // Kiểm tra lại ngay tại chỗ đọc dữ liệu, không chỉ dựa vào proxy.
   if (!isAdmin((await headers()).get("authorization"))) notFound();
+  const { source } = await params;
+  if (!isSource(source)) notFound();
+  const { name } = sources[source];
   const [loaded, saved, refresh] = await Promise.all([
     // Tệp do lượt tìm job ghi từ ngoài vào: hỏng thì vẫn mở được trang để tìm hoặc tải lại.
-    getUpwork().catch((e) => {
-      console.error("upwork.json hỏng", e);
+    getJobs(source).catch((e) => {
+      console.error(`${source}.json hỏng`, e);
       return "broken" as const;
     }),
-    getStatuses(),
-    getRefresh(),
+    getStatuses(source),
+    getRefresh(source),
   ]);
   const data = loaded === "broken" ? null : loaded;
   const controls = (
     <>
-      <FindJobs state={refreshState(refresh, data?.updatedAt)} url={refresh?.url} />
-      <UploadForm />
+      <FindJobs source={source} state={refreshState(refresh, data?.updatedAt)} url={refresh?.url} />
+      <UploadForm source={source} />
     </>
   );
 
   if (!data)
     return (
       <>
-        <h1 className="h-display text-3xl">Upwork</h1>
+        <h1 className="h-display text-3xl">{name}</h1>
         <p className="mt-3 text-muted">{loaded === "broken" ? "Tệp dữ liệu bị hỏng." : "Chưa có dữ liệu."} Bấm Tìm job mới để lấy lại.</p>
         {controls}
       </>
     );
 
   const { profile: p, connects, jobs } = data;
-  const statusOf = (j: Job): Status => saved[jobId(j.url)!] ?? (j.applied ? "Đã nộp" : "Chưa nộp");
+  const statusOf = (j: Job): Status => saved[jobKey(source, j)] ?? (j.applied ? "Đã nộp" : "Chưa nộp");
   // Job bỏ qua dồn xuống nhóm cuối để danh sách trên chỉ còn việc cần xem.
   const groups = [
     ...fits.map((fit) => ({ name: `Độ hợp: ${fit.toLowerCase()}`, list: jobs.filter((j) => j.fit === fit && statusOf(j) !== "Bỏ qua") })),
@@ -163,34 +171,38 @@ export default async function UpworkPage() {
   ];
   return (
     <div className="max-w-5xl 2xl:max-w-none">
-      <h1 className="h-display text-3xl">Upwork</h1>
+      <h1 className="h-display text-3xl">{name}</h1>
       <p className="mt-2 text-sm text-muted">
-        Cập nhật lúc {new Date(data.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}. Số
-        proposal và trạng thái trên Upwork thay đổi từng giờ.
+        Cập nhật lúc {new Date(data.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}.{" "}
+        {source === "upwork" ? "Số proposal và trạng thái trên Upwork thay đổi từng giờ." : "Job trên Indeed có thể đóng trước khi trang này cập nhật."}
       </p>
       {controls}
 
       <div className="mt-6 grid gap-8 2xl:grid-cols-[minmax(0,64rem)_minmax(22rem,1fr)]">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5">
+          <div className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5 ${connects === undefined ? "2xl:hidden" : ""}`}>
             <a href="#profile" className="link-quiet font-semibold 2xl:hidden">
-              Xem hồ sơ Upwork
+              Xem hồ sơ {name}
             </a>
-            <p className="hidden font-semibold 2xl:block">Số dư hiện có</p>
-            <p className="rounded-lg bg-brandsoft px-4 py-2">
-              <span className="text-2xl font-bold">{connects}</span> Connects
-            </p>
+            {connects !== undefined && (
+              <>
+                <p className="hidden font-semibold 2xl:block">Số dư hiện có</p>
+                <p className="rounded-lg bg-brandsoft px-4 py-2">
+                  <span className="text-2xl font-bold">{connects}</span> Connects
+                </p>
+              </>
+            )}
           </div>
-          {groups.map(({ name, list }) => {
+          {groups.map(({ name: group, list }) => {
             if (!list.length) return null;
             return (
-              <section key={name} className="mt-8">
+              <section key={group} className="mt-8">
                 <h2 className="text-xl font-bold">
-                  {name} <span className="font-normal text-muted">({list.length})</span>
+                  {group} <span className="font-normal text-muted">({list.length})</span>
                 </h2>
                 <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
                   {list.map((j) => (
-                    <JobRow key={j.url} job={j} connects={connects} status={statusOf(j)} />
+                    <JobRow source={source} key={j.url} job={j} connects={connects} status={statusOf(j)} />
                   ))}
                 </ul>
               </section>

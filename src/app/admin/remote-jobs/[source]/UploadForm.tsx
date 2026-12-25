@@ -1,19 +1,20 @@
 "use client";
 
 import { useActionState } from "react";
+import type { Source } from "@/lib/remoteJobs";
 import { uploadData } from "./actions";
 
-export function UploadForm() {
-  const [message, action, pending] = useActionState(uploadData, "");
+export function UploadForm({ source }: { source: Source }) {
+  const [message, action, pending] = useActionState(uploadData.bind(null, source), "");
   return (
     <details className="mt-3 text-sm">
       <summary className="cursor-pointer text-muted">Tải tệp lên bằng tay</summary>
       <form action={action} className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-      <label className="font-medium" htmlFor="upwork-file">
-        Tệp job mới (upwork.json)
+      <label className="font-medium" htmlFor="jobs-file">
+        Tệp job mới ({source}.json)
       </label>
       <input
-        id="upwork-file"
+        id="jobs-file"
         name="file"
         type="file"
         accept=".json,application/json"

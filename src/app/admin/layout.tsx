@@ -7,6 +7,7 @@ import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import { ThemeScript } from "@/components/ThemeScript";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { sources } from "@/lib/remoteJobs";
 
 export const metadata: Metadata = {
   title: { default: "Quản trị", template: "%s | Quản trị" },
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /** Thêm mục quản trị mới: thêm một nhóm ở đây và tạo trang tương ứng trong src/app/admin. */
-const nav = [{ label: "Remote jobs", items: [{ label: "Upwork", href: "/admin/remote-jobs/upwork" }] }];
+const nav = [{ label: "Remote jobs", items: Object.entries(sources).map(([id, { name }]) => ({ label: name, href: `/admin/remote-jobs/${id}` })) }];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
