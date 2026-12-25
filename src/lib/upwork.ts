@@ -3,6 +3,8 @@ import path from "node:path";
 
 export const fits = ["Cao", "Khá", "Có điều kiện"] as const;
 export const statuses = ["Chưa nộp", "Đã nộp", "Bỏ qua"] as const;
+/** Đánh giá của Claude: có nên tốn Connects cho job này không. */
+export const verdicts = ["Nên nộp", "Cân nhắc", "Không nên"] as const;
 export type Status = (typeof statuses)[number];
 
 export type Job = {
@@ -18,6 +20,7 @@ export type Job = {
   note: string;
   applied: boolean;
   isNew?: boolean;
+  advice?: { verdict: (typeof verdicts)[number]; reason: string };
 };
 
 /** Một phần của hồ sơ Upwork (kinh nghiệm, học vấn, portfolio...), chữ giữ nguyên như trên Upwork. */
@@ -55,7 +58,8 @@ export function parseUpwork(json: string): UpworkData {
       !texts(j, ["title", "url", "budget", "proposals", "group", "client", "why", "note"]) ||
       !jobId(j.url) ||
       !fits.includes(j.fit) ||
-      !(j.connects === null || typeof j.connects === "number")
+      !(j.connects === null || typeof j.connects === "number") ||
+      !(j.advice === undefined || (texts(j.advice, ["reason"]) && verdicts.includes(j.advice.verdict)))
     )
       throw new Error(`Job thứ ${i + 1} không hợp lệ`);
   });

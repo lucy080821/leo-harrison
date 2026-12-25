@@ -15,6 +15,8 @@ function connectsText(cost: number | null, have: number) {
   return `${cost} Connects, ${cost <= have ? "đủ" : `thiếu ${cost - have}`}`;
 }
 
+const verdictColor = { "Nên nộp": "text-ok", "Cân nhắc": "text-brand", "Không nên": "text-bad" };
+
 function JobRow({ job: j, connects, status }: { job: Job; connects: number; status: Status }) {
   return (
     <li className="grid gap-x-6 gap-y-3 p-5 lg:grid-cols-[1fr_16rem]">
@@ -32,6 +34,14 @@ function JobRow({ job: j, connects, status }: { job: Job; connects: number; stat
         <p className="mt-1 text-sm">
           <strong>Lưu ý:</strong> {j.note}
         </p>
+        {j.advice && (
+          <p className="mt-3 rounded-lg bg-surface2 px-3 py-2 text-sm">
+            <strong>
+              Claude đánh giá: <span className={verdictColor[j.advice.verdict]}>{j.advice.verdict}.</span>
+            </strong>{" "}
+            {j.advice.reason}
+          </p>
+        )}
         <a href={j.url} target="_blank" rel="noreferrer" className="mt-3 inline-block font-semibold text-brand underline underline-offset-4">
           Đọc job trên Upwork
         </a>
