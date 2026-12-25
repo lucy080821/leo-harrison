@@ -31,11 +31,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <nav aria-label="Quản trị" className="mt-4 space-y-4">
             {nav.map((g) => (
               <div key={g.label}>
-                <p className="px-3 text-sm font-semibold text-muted">{g.label}</p>
-                <ul className="mt-1">
+                <p className="px-3 font-semibold">{g.label}</p>
+                <ul className="ml-4 mt-1 border-l border-line pl-2">
                   {g.items.map((i) => (
                     <li key={i.href}>
-                      <Link href={i.href} className="block rounded-lg px-3 py-2 font-medium hover:bg-surface2">
+                      <Link href={i.href} className="block rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-surface2">
                         {i.label}
                       </Link>
                     </li>
