@@ -20,10 +20,13 @@ export type Job = {
   isNew?: boolean;
 };
 
+/** Một phần của hồ sơ Upwork (kinh nghiệm, học vấn, portfolio...), chữ giữ nguyên như trên Upwork. */
+export type ProfileSection = { title: string; items: { name: string; sub?: string; text?: string }[] };
+
 export type UpworkData = {
   updatedAt: string;
   connects: number;
-  profile: { name: string; title: string; url: string; rate: string; location: string; languages: string; reviews: string; skills: string[] };
+  profile: { name: string; title: string; url: string; rate: string; location: string; languages: string; reviews: string; skills: string[]; overview?: string; sections?: ProfileSection[] };
   jobs: Job[];
 };
 
@@ -40,6 +43,12 @@ export function parseUpwork(json: string): UpworkData {
   if (!texts(p, ["name", "title", "url", "rate", "location", "languages", "reviews"]) || !p.url.startsWith("https://www.upwork.com/"))
     throw new Error("Phần profile không hợp lệ");
   if (!Array.isArray(p.skills) || !p.skills.every((s: unknown) => typeof s === "string")) throw new Error("Phần skills không hợp lệ");
+  const optional = (v: unknown) => v === undefined || typeof v === "string";
+  if (
+    !optional(p.overview) ||
+    !(p.sections ?? []).every((x: ProfileSection) => texts(x, ["title"]) && x.items.every((i) => texts(i, ["name"]) && optional(i.sub) && optional(i.text)))
+  )
+    throw new Error("Phần hồ sơ chi tiết không hợp lệ");
   if (!Array.isArray(d.jobs)) throw new Error("Thiếu danh sách jobs");
   d.jobs.forEach((j: Job, i: number) => {
     if (

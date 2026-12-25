@@ -18,6 +18,11 @@ assert.throws(() => parseUpwork("null"));
 bad({ updatedAt: "x" });
 bad({ profile: null });
 bad({ jobs: [null] });
+const withProfile = (over) => ({ ...data, profile: { ...data.profile, ...over } });
+const full = withProfile({ overview: "o", sections: [{ title: "Học vấn", items: [{ name: "n", sub: "s" }] }] });
+assert.deepEqual(parseUpwork(JSON.stringify(full)), full);
+for (const over of [{ overview: 1 }, { sections: {} }, { sections: [{ title: "t" }] }, { sections: [{ title: "t", items: [{ name: "n", text: {} }] }] }])
+  bad(withProfile(over));
 bad({ jobs: [{ ...job, fit: "Thấp" }] });
 for (const url of ["javascript:alert(1)", "https://evil.com/jobs/~021", "https://www.upwork.com.evil.com/jobs/~021"]) bad({ jobs: [{ ...job, url }] });
 

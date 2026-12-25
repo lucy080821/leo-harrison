@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { isAdmin } from "@/lib/adminAuth";
-import { fits, getRefresh, getStatuses, getUpwork, jobId, refreshState, statuses, type Job, type Status } from "@/lib/upwork";
+import { fits, getRefresh, getStatuses, getUpwork, jobId, refreshState, statuses, type Job, type Status, type UpworkData } from "@/lib/upwork";
 import { setStatus } from "./actions";
 import { FindJobs } from "./FindJobs";
 import { UploadForm } from "./UploadForm";
@@ -68,6 +68,53 @@ function JobRow({ job: j, connects, status }: { job: Job; connects: number; stat
   );
 }
 
+function Profile({ profile: p }: { profile: UpworkData["profile"] }) {
+  return (
+    <section
+      aria-labelledby="profile"
+      tabIndex={0}
+      className="min-w-0 self-start rounded-xl border border-line bg-surface p-5 2xl:sticky 2xl:top-8 2xl:max-h-[calc(100vh-4rem)] 2xl:overflow-y-auto"
+    >
+      <h2 id="profile" className="scroll-mt-4 text-xl font-bold">
+        <a href={p.url} target="_blank" rel="noreferrer" className="link-quiet">
+          {p.name}
+        </a>
+      </h2>
+      <p className="mt-1">{p.title}</p>
+      <p className="mt-1 text-sm text-muted">
+        {p.rate}, {p.location}, {p.languages}, {p.reviews}
+      </p>
+      <ul aria-label="Kỹ năng" className="mt-4 flex flex-wrap gap-2 text-sm">
+        {p.skills.map((s) => (
+          <li key={s} className="rounded-md bg-surface2 px-2.5 py-1">
+            {s}
+          </li>
+        ))}
+      </ul>
+      {p.overview && (
+        <>
+          <h3 className="mt-6 font-bold">Giới thiệu</h3>
+          <p className="mt-2 whitespace-pre-line break-words text-sm">{p.overview}</p>
+        </>
+      )}
+      {p.sections?.map((x) => (
+        <div key={x.title}>
+          <h3 className="mt-6 font-bold">{x.title}</h3>
+          <ul className="mt-2 space-y-3 text-sm">
+            {x.items.map((i, n) => (
+              <li key={n}>
+                <p className="font-semibold">{i.name}</p>
+                {i.sub && <p className="text-muted">{i.sub}</p>}
+                {i.text && <p className="mt-1 whitespace-pre-line break-words">{i.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export default async function UpworkPage() {
   // Kiểm tra lại ngay tại chỗ đọc dữ liệu, không chỉ dựa vào proxy.
   if (!isAdmin((await headers()).get("authorization"))) notFound();
@@ -105,7 +152,7 @@ export default async function UpworkPage() {
     { name: "Đã bỏ qua", list: jobs.filter((j) => statusOf(j) === "Bỏ qua") },
   ];
   return (
-    <div className="max-w-5xl">
+    <div className="max-w-5xl 2xl:max-w-none">
       <h1 className="h-display text-3xl">Upwork</h1>
       <p className="mt-2 text-sm text-muted">
         Cập nhật lúc {new Date(data.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}. Số
@@ -113,47 +160,35 @@ export default async function UpworkPage() {
       </p>
       {controls}
 
-      <section aria-labelledby="profile" className="mt-6 rounded-xl border border-line bg-surface p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h2 id="profile" className="text-xl font-bold">
-              <a href={p.url} target="_blank" rel="noreferrer" className="link-quiet">
-                {p.name}
-              </a>
-            </h2>
-            <p className="mt-1">{p.title}</p>
-            <p className="mt-1 text-sm text-muted">
-              {p.rate}, {p.location}, {p.languages}, {p.reviews}
+      <div className="mt-6 grid gap-8 2xl:grid-cols-[minmax(0,64rem)_minmax(22rem,1fr)]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5">
+            <a href="#profile" className="link-quiet font-semibold 2xl:hidden">
+              Xem hồ sơ Upwork
+            </a>
+            <p className="hidden font-semibold 2xl:block">Số dư hiện có</p>
+            <p className="rounded-lg bg-brandsoft px-4 py-2">
+              <span className="text-2xl font-bold">{connects}</span> Connects
             </p>
           </div>
-          <p className="rounded-lg bg-brandsoft px-4 py-2">
-            <span className="text-2xl font-bold">{connects}</span> Connects
-          </p>
+          {groups.map(({ name, list }) => {
+            if (!list.length) return null;
+            return (
+              <section key={name} className="mt-8">
+                <h2 className="text-xl font-bold">
+                  {name} <span className="font-normal text-muted">({list.length})</span>
+                </h2>
+                <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+                  {list.map((j) => (
+                    <JobRow key={j.url} job={j} connects={connects} status={statusOf(j)} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </div>
-        <ul aria-label="Kỹ năng" className="mt-4 flex flex-wrap gap-2 text-sm">
-          {p.skills.map((s) => (
-            <li key={s} className="rounded-md bg-surface2 px-2.5 py-1">
-              {s}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {groups.map(({ name, list }) => {
-        if (!list.length) return null;
-        return (
-          <section key={name} className="mt-8">
-            <h2 className="text-xl font-bold">
-              {name} <span className="font-normal text-muted">({list.length})</span>
-            </h2>
-            <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
-              {list.map((j) => (
-                <JobRow key={j.url} job={j} connects={connects} status={statusOf(j)} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+        <Profile profile={p} />
+      </div>
     </div>
   );
 }
