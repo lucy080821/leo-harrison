@@ -16,7 +16,7 @@ function connectsText(cost: number | null, have: number) {
 
 function JobRow({ job: j, connects, status }: { job: Job; connects: number; status: Status }) {
   return (
-    <li className="grid gap-x-6 gap-y-3 p-5 lg:grid-cols-[1fr_15rem]">
+    <li className="grid gap-x-6 gap-y-3 p-5 lg:grid-cols-[1fr_16rem]">
       <div className="min-w-0">
         <h3 className="font-semibold">
           <a href={j.url} target="_blank" rel="noreferrer" className="link-quiet">
