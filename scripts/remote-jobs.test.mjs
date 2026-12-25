@@ -29,6 +29,12 @@ for (const over of [{ overview: 1 }, { sections: {} }, { sections: [{ title: "t"
 bad({ jobs: [{ ...job, fit: "Thấp" }] });
 for (const url of ["javascript:alert(1)", "https://evil.com/jobs/~021", "https://www.upwork.com.evil.com/jobs/~021"]) bad({ jobs: [{ ...job, url }] });
 
+const sent = { title: "t", url: job.url, sentAt: data.updatedAt, bid: "$10", status: "Đã gửi", closed: false };
+assert.deepEqual(parseJobs("upwork", JSON.stringify({ ...data, applications: [sent] })).applications, [sent]);
+assert.equal(jobKey("upwork", sent), "~021");
+for (const a of [null, { ...sent, url: "javascript:alert(1)" }, { ...sent, sentAt: "x" }, { ...sent, closed: undefined }]) bad({ applications: [a] });
+bad({ applications: {} });
+
 process.env.ADMIN_DATA_DIR = path.join(mkdtempSync(path.join(tmpdir(), "upwork-")), "moi");
 assert.equal(await getJobs("upwork"), null);
 await saveJobs("upwork", data);

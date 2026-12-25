@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { isAdmin } from "@/lib/adminAuth";
-import { fits, getJobs, getRefresh, getStatuses, isSource, jobKey, refreshState, sources, statuses, type Job, type JobsData, type Source, type Status } from "@/lib/remoteJobs";
+import { fits, getJobs, getRefresh, getStatuses, isSource, jobKey, refreshState, sources, statuses, type Application, type Job, type JobsData, type Source, type Status } from "@/lib/remoteJobs";
 import { setStatus } from "./actions";
 import { FindJobs } from "./FindJobs";
 import { UploadForm } from "./UploadForm";
@@ -22,7 +22,27 @@ function connectsText(cost: number | null, have: number) {
 
 const verdictColor = { "Nên nộp": "text-ok", "Cân nhắc": "text-brand", "Không nên": "text-bad" };
 
-function JobRow({ source, job: j, connects, status }: { source: Source; job: Job; connects?: number; status: Status }) {
+const day = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" });
+
+function ApplicationList({ list }: { list: Application[] }) {
+  return (
+    <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+      {list.map((a) => (
+        <li key={a.url} className="grid gap-x-6 gap-y-1 px-5 py-3 lg:grid-cols-[1fr_16rem]">
+          <a href={a.url} target="_blank" rel="noreferrer" className="link-quiet min-w-0 break-words font-semibold">
+            {a.title}
+          </a>
+          <p className="text-sm">
+            {day(a.sentAt)}, {a.bid}
+            <span className="block text-muted">{a.status}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function JobRow({ source, job: j, connects, status, application }: { source: Source; job: Job; connects?: number; status: Status; application?: Application }) {
   const { name, newLabel } = sources[source];
   const facts =
     source === "upwork"
@@ -65,19 +85,26 @@ function JobRow({ source, job: j, connects, status }: { source: Source; job: Job
             </div>
           ))}
         </dl>
-        <form action={setStatus.bind(null, source, jobKey(source, j))} role="group" aria-label={`Trạng thái: ${j.title}`} className="mt-3 flex flex-wrap gap-1.5">
-          {statuses.map((s) => (
-            <button
-              key={s}
-              name="status"
-              value={s}
-              aria-pressed={s === status}
-              className={`rounded-md border px-2.5 py-1.5 text-sm font-medium ${s === status ? "border-brand bg-brand text-onbrand" : "border-line hover:bg-surface2"}`}
-            >
-              {s}
-            </button>
-          ))}
-        </form>
+        {application ? (
+          <p className="mt-3 rounded-lg bg-brandsoft px-3 py-2 text-sm">
+            <strong>Đã nộp {day(application.sentAt)}</strong>, {application.bid}
+            <span className="block">{application.status}</span>
+          </p>
+        ) : (
+          <form action={setStatus.bind(null, source, jobKey(source, j))} role="group" aria-label={`Trạng thái: ${j.title}`} className="mt-3 flex flex-wrap gap-1.5">
+            {statuses.map((s) => (
+              <button
+                key={s}
+                name="status"
+                value={s}
+                aria-pressed={s === status}
+                className={`rounded-md border px-2.5 py-1.5 text-sm font-medium ${s === status ? "border-brand bg-brand text-onbrand" : "border-line hover:bg-surface2"}`}
+              >
+                {s}
+              </button>
+            ))}
+          </form>
+        )}
       </div>
     </li>
   );
@@ -162,11 +189,25 @@ export default async function JobsPage({ params }: Props) {
       </>
     );
 
-  const { profile: p, connects, jobs } = data;
-  const statusOf = (j: Job): Status => saved[jobKey(source, j)] ?? (j.applied ? "Đã nộp" : "Chưa nộp");
+  const { profile: p, connects, jobs, applications = [] } = data;
+  const sent = new Map(applications.map((a) => [jobKey(source, a), a]));
+  // Đơn có thật trên nền tảng thắng trạng thái bấm tay.
+  const statusOf = (j: Job): Status => (sent.has(jobKey(source, j)) ? "Đã nộp" : (saved[jobKey(source, j)] ?? (j.applied ? "Đã nộp" : "Chưa nộp")));
+  const listed = new Set(jobs.map((j) => jobKey(source, j)));
+  const others = applications.filter((a) => !listed.has(jobKey(source, a)));
+  const open = others.filter((a) => !a.closed);
+  const closed = others.filter((a) => a.closed);
+  const appliedJobs = jobs.filter((j) => statusOf(j) === "Đã nộp");
+  const rows = (list: Job[]) => (
+    <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+      {list.map((j) => (
+        <JobRow source={source} key={j.url} job={j} connects={connects} status={statusOf(j)} application={sent.get(jobKey(source, j))} />
+      ))}
+    </ul>
+  );
   // Job bỏ qua dồn xuống nhóm cuối để danh sách trên chỉ còn việc cần xem.
   const groups = [
-    ...fits.map((fit) => ({ name: `Độ hợp: ${fit.toLowerCase()}`, list: jobs.filter((j) => j.fit === fit && statusOf(j) !== "Bỏ qua") })),
+    ...fits.map((fit) => ({ name: `Độ hợp: ${fit.toLowerCase()}`, list: jobs.filter((j) => j.fit === fit && statusOf(j) === "Chưa nộp") })),
     { name: "Đã bỏ qua", list: jobs.filter((j) => statusOf(j) === "Bỏ qua") },
   ];
   return (
@@ -193,6 +234,22 @@ export default async function JobsPage({ params }: Props) {
               </>
             )}
           </div>
+          <section className="mt-8">
+            <h2 className="text-xl font-bold">
+              Đã nộp <span className="font-normal text-muted">({appliedJobs.length + others.length})</span>
+            </h2>
+            {source === "indeed" && (
+              <p className="mt-2 text-sm text-muted">Indeed không cho Claude đọc đơn đã nộp. Nộp xong, bấm Đã nộp ở job đó để đưa vào đây.</p>
+            )}
+            {appliedJobs.length > 0 && rows(appliedJobs)}
+            {open.length > 0 && <ApplicationList list={open} />}
+            {closed.length > 0 && (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm font-semibold">Job đã đóng ({closed.length})</summary>
+                <ApplicationList list={closed} />
+              </details>
+            )}
+          </section>
           {groups.map(({ name: group, list }) => {
             if (!list.length) return null;
             return (
@@ -200,11 +257,7 @@ export default async function JobsPage({ params }: Props) {
                 <h2 className="text-xl font-bold">
                   {group} <span className="font-normal text-muted">({list.length})</span>
                 </h2>
-                <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
-                  {list.map((j) => (
-                    <JobRow source={source} key={j.url} job={j} connects={connects} status={statusOf(j)} />
-                  ))}
-                </ul>
+                {rows(list)}
               </section>
             );
           })}

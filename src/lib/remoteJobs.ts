@@ -35,6 +35,9 @@ export type Job = {
   advice?: { verdict: (typeof verdicts)[number]; reason: string };
 };
 
+/** Đơn đã nộp đọc từ chính nền tảng, giữ cả job đã đóng hoặc không còn trong danh sách jobs. */
+export type Application = { title: string; url: string; company?: string; sentAt: string; bid: string; status: string; closed: boolean };
+
 /** Một phần của hồ sơ (kinh nghiệm, học vấn, portfolio...), chữ giữ nguyên như trên trang gốc. */
 export type ProfileSection = { title: string; items: { name: string; sub?: string; text?: string }[] };
 
@@ -43,10 +46,11 @@ export type JobsData = {
   connects?: number;
   profile: { name: string; title: string; url: string; rate: string; location: string; languages: string; reviews: string; skills: string[]; overview?: string; sections?: ProfileSection[] };
   jobs: Job[];
+  applications?: Application[];
 };
 
 /** Khoá trạng thái, phải giữ nguyên giữa các lần cập nhật. Indeed đổi link sau mỗi lần tìm nên dùng công ty và tên job. */
-export const jobKey = (source: Source, j: Job) => (source === "upwork" ? sources.upwork.jobUrl.exec(j.url)![1] : `${j.company} | ${j.title}`.toLowerCase());
+export const jobKey = (source: Source, j: Pick<Job, "url" | "company" | "title">) => (source === "upwork" ? sources.upwork.jobUrl.exec(j.url)![1] : `${j.company} | ${j.title}`.toLowerCase());
 
 const texts = (o: Record<string, unknown>, keys: string[]) => keys.every((k) => typeof o?.[k] === "string");
 
@@ -77,6 +81,14 @@ export function parseJobs(source: Source, json: string): JobsData {
     )
       throw new Error(`Job thứ ${i + 1} không hợp lệ`);
   });
+  if (
+    !(d.applications === undefined || Array.isArray(d.applications)) ||
+    !(d.applications ?? []).every(
+      (a: Application) =>
+        texts(a, ["title", "url", "sentAt", "bid", "status", ...(upwork ? [] : ["company"])]) && jobUrl.test(a.url) && !Number.isNaN(Date.parse(a.sentAt)) && typeof a.closed === "boolean",
+    )
+  )
+    throw new Error("Phần job đã nộp không hợp lệ");
   return d;
 }
 
